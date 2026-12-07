@@ -33,16 +33,14 @@ public class RequestHooks(InvocationContext invocationContext) : PlunetWebhookLi
         Description = "Triggered when a request is deleted")]
     public Task<WebhookResponse<RequestResponse>> RequestDeleted(WebhookRequest webhookRequest,
         [WebhookParameter] CustomerIdFilter customerIdFilter)
-        => HandleWebhook(webhookRequest, request =>
-            customerIdFilter == null || customerIdFilter.CustomerId == request.CustomerId);
+        => HandleWebhook(webhookRequest, request => MatchesCustomer(customerIdFilter, request));
 
     [Webhook("On request created", typeof(RequestCreatedEventHandler),
         Description = "Triggered when a request is created")]
-    public Task<WebhookResponse<RequestResponse>> RequestCreated(WebhookRequest webhookRequest,
-        [WebhookParameter] CustomerIdFilter customerIdFilter)
-        => HandleWebhook(webhookRequest, request =>
-            customerIdFilter == null || customerIdFilter.CustomerId == request.CustomerId);
-
+    public Task<WebhookResponse<RequestResponse>> RequestCreated(WebhookRequest webhookRequest)
+    {
+        return HandleWebhook(webhookRequest, _ => true);
+    }
 
     [Webhook("On request status changed", typeof(RequestChangedEventHandler),
         Description = "Triggered when a request status is changed")]
@@ -98,4 +96,9 @@ public class RequestHooks(InvocationContext invocationContext) : PlunetWebhookLi
 
             return true;
         });
+    
+    private static bool MatchesCustomer(CustomerIdFilter? filter, RequestResponse request)
+    {
+        return string.IsNullOrEmpty(filter?.CustomerId) || filter.CustomerId == request.CustomerId;
+    }
 }
