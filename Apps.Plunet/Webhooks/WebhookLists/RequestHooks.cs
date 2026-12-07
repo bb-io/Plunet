@@ -33,15 +33,13 @@ public class RequestHooks(InvocationContext invocationContext) : PlunetWebhookLi
         Description = "Triggered when a request is deleted")]
     public Task<WebhookResponse<RequestResponse>> RequestDeleted(WebhookRequest webhookRequest,
         [WebhookParameter] CustomerIdFilter customerIdFilter)
-        => HandleWebhook(webhookRequest, request =>
-            customerIdFilter == null || customerIdFilter.CustomerId == request.CustomerId);
+        => HandleWebhook(webhookRequest, request => MatchesCustomer(customerIdFilter, request));
 
     [Webhook("On request created", typeof(RequestCreatedEventHandler),
         Description = "Triggered when a request is created")]
-    public Task<WebhookResponse<RequestResponse>> RequestCreated(WebhookRequest webhookRequest,
-        [WebhookParameter] CustomerIdFilter customerIdFilter)
+    public Task<WebhookResponse<RequestResponse>> RequestCreated(WebhookRequest webhookRequest)
     {
-        return HandleWebhook(webhookRequest, request => MatchesCustomer(customerIdFilter, request));
+        return HandleWebhook(webhookRequest, _ => true);
     }
 
     [Webhook("On request status changed", typeof(RequestChangedEventHandler),
