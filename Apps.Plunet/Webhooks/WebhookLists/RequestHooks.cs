@@ -40,9 +40,9 @@ public class RequestHooks(InvocationContext invocationContext) : PlunetWebhookLi
         Description = "Triggered when a request is created")]
     public Task<WebhookResponse<RequestResponse>> RequestCreated(WebhookRequest webhookRequest,
         [WebhookParameter] CustomerIdFilter customerIdFilter)
-        => HandleWebhook(webhookRequest, request =>
-            customerIdFilter == null || customerIdFilter.CustomerId == request.CustomerId);
-
+    {
+        return HandleWebhook(webhookRequest, request => MatchesCustomer(customerIdFilter, request));
+    }
 
     [Webhook("On request status changed", typeof(RequestChangedEventHandler),
         Description = "Triggered when a request status is changed")]
@@ -98,4 +98,9 @@ public class RequestHooks(InvocationContext invocationContext) : PlunetWebhookLi
 
             return true;
         });
+    
+    private static bool MatchesCustomer(CustomerIdFilter? filter, RequestResponse request)
+    {
+        return string.IsNullOrEmpty(filter?.CustomerId) || filter.CustomerId == request.CustomerId;
+    }
 }
